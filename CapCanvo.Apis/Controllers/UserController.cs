@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using CapCanvo.Core.DTOs;
 using CapCanvo.Core.Interfaces;
+using CapCanvo.Apis.Extensions;
 
 namespace CapCanvo.API.Controllers
 {
@@ -21,8 +22,7 @@ namespace CapCanvo.API.Controllers
         [Authorize]
         public async Task<IActionResult> SyncUser([FromBody] SyncUserRequest request)
         {
-            var clerkId = User. ("sub")?.Value
-            ?? User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            var clerkId = User.GetUserId();
             if (string.IsNullOrEmpty(clerkId))
                 return Unauthorized();
 

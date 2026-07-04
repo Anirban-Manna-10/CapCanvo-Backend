@@ -7,6 +7,6 @@ namespace CapCanvo.Core.Interfaces
     {
         Task<BoardResponse> CreateBoardAsync(string ownerId, string ownerName, CreateBoardRequest request);
         Task<List<BoardResponse>> GetMyBoardsAsync(string userId);
-        Task<Board> GetBoard(string id, string userId); 
+        Task<BoardResponse> GetBoard(string id, string userId); 
     }
 }

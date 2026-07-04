@@ -3,6 +3,7 @@ using CapCanvo.Core.Entities;
 using CapCanvo.Core.Enums;
 using CapCanvo.Core.Interfaces;
 using CapCanvo.Infrastructure.Repositories;
+using static MongoDB.Bson.Serialization.Serializers.SerializerHelper;
 
 namespace CapCanvo.Infrastructure.Services
 {
@@ -70,23 +71,20 @@ namespace CapCanvo.Infrastructure.Services
         /// <summary>
         /// GetFull Board details
         /// </summary>
-        /// <param name="id"></param>
+        /// <param name="id">Board id</param>
         /// <returns></returns>
-        public async Task<Board> GetBoard(string id, string userId) {
-            Board res = new();
-            var board = await _boardRepository.GetByIdAsync(id) ?? throw new DirectoryNotFoundException("Not Found");
+        public async Task<BoardResponse> GetBoard(string id, string userId) {
+            var board = await _boardRepository.GetByIdAsync(id) ?? throw new KeyNotFoundException($"Board '{id}' not found.");
             var boardMembers = await _boardMemberRepository.GetByBoardIdAsync(id);
             if (boardMembers == null || boardMembers.Count() == 0)
-                return res;
+                throw new KeyNotFoundException("Member not found");
 
-            if(boardMembers.Any(x => x.UserId == userId))
-            {
-                res = await _boardRepository.GetByIdAsync(id) ?? res;
-                if(res is not null)
-                    res.BoardMember = boardMembers;
-            }
-            return res;
-            //need to add logic for Add the current user As Owner as some defaults might happend
+            var isMember = boardMembers.Any(m => m.UserId == userId);
+
+            if (!isMember)
+                throw new UnauthorizedAccessException("You are not a member of this board.");
+
+            return ToResponse(board);
         }
 
 

@@ -2,36 +2,24 @@
 using Microsoft.AspNetCore.Mvc;
 using CapCanvo.Core.DTOs;
 using CapCanvo.Core.Interfaces;
-using CapCanvo.Core.Entities;
-using CapCanvo.Apis.Extensions;
 
 namespace CapCanvo.API.Controllers
 {
     [ApiController]
     [Route("api/boards")]
     [Authorize]
-    public class BoardsController : ControllerBase
+    public class BoardsController(IBoardService boardService, IUserService userService) : ControllerBase
     {
-        private readonly IBoardService _boardService;
-        private readonly IUserService _userService;
-
-        public BoardsController(IBoardService boardService, IUserService userService)
-        {
-            _boardService = boardService;
-            _userService = userService;
-        }
-
+        private readonly IBoardService _boardService = boardService;
+        private readonly IUserService _userService = userService;
+        
         [HttpPost]
         public async Task<IActionResult> CreateBoard([FromBody] CreateBoardRequest request)
         {
             try
             {
-                var userId = User.GetUserId();
-                if (string.IsNullOrEmpty(userId))
-                    return Unauthorized();
-
-                var user = await _userService.GetByClerkIdAsync(userId);
-                if (user is null)
+                var user = await _userService.GetCurrentUser(User);
+                if (user is null || string.IsNullOrEmpty(user.Id))
                     return Unauthorized();
 
                 var result = await _boardService.CreateBoardAsync(user.Id, user.DisplayName, request);
@@ -46,26 +34,37 @@ namespace CapCanvo.API.Controllers
         [HttpGet]
         public async Task<IActionResult> GetBoards()
         {
-            var userId = User.FindFirst("sub")?.Value;
-            if (string.IsNullOrEmpty(userId))
+            var user = await _userService.GetCurrentUser(User);
+            if (user is null || string.IsNullOrEmpty(user.Id))   
                 return Unauthorized();
 
-            var result = await _boardService.GetMyBoardsAsync(userId);
+            var result = await _boardService.GetMyBoardsAsync(user.Id);
             return Ok(result);
         }
 
         [HttpGet("{id}")]
         public async Task<IActionResult> GetBoard(string id)
         {
-            var user = await _userService.GetCurrentUser(User);
-            if (user is null)
-                return Unauthorized();
+            try
+            {
+                var user = await _userService.GetCurrentUser(User);
+                if (user is null)
+                    return Unauthorized();
 
-            var board = await _boardService.GetBoard(id, user.Id);
-            if (board is null)
-                return NotFound();
-
-            return Ok(board);
+                var board = await _boardService.GetBoard(id, user.Id);
+                if (board is null)
+                    return NotFound();
+                    
+                return Ok(board);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                return Forbid();
+            }
         }
     }
 }
