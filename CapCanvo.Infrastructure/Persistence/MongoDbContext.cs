@@ -20,6 +20,4 @@ public class MongoDbContext
     public IMongoCollection<Board> Boards => _database.GetCollection<Board>("Boards");
 
     public IMongoCollection<BoardMember> BoardMembers => _database.GetCollection<BoardMember>("BoardMembers");
-
-    public IMongoCollection<CanvasObject> CanvasObjects => _database.GetCollection<CanvasObject>("canvasObjects");
 }

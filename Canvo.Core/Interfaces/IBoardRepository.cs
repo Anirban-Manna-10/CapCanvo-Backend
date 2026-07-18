@@ -1,17 +1,17 @@
 ﻿using CapCanvo.Core.Entities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
-namespace CapCanvo.Core.Interfaces
+namespace CapCanvo.Core.Interfaces;
+
+public interface IBoardRepository
 {
-    public interface IBoardRepository
-    {
-        Task<Board> CreateAsync(Board board);
-        Task<Board?> GetByIdAsync(string id);
-        Task<List<Board>> GetByOwnerIdAsync(string ownerId);
-    }
+    Task<Board?> GetByIdAsync(string boardId);
+    Task<Board> CreateAsync(Board board);
+    //Task<List<Board>> GetByUserIdAsync(string userId);
+    //Task DeleteAsync(string boardId);
+    Task<List<Board>> GetByOwnerIdAsync(string ownerId);
+    // Scene-graph granular operations
+    Task AddElementAsync(string boardId, BoardElement element);
+    Task UpdateElementAsync(string boardId, string elementId, BoardElement updatedElement);
+    Task DeleteElementAsync(string boardId, string elementId);
+    Task<List<BoardElement>> GetElementsAsync(string boardId);
 }
-

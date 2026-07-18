@@ -49,7 +49,6 @@ namespace CapCanvo.Infrastructure.Services
 
         public async Task<List<BoardResponse>> GetMyBoardsAsync(string userId)
         {
-            // boards I own, directly
             var owned = await _boardRepository.GetByOwnerIdAsync(userId);
 
             var memberships = await _boardMemberRepository.GetByUserIdAsync(userId);

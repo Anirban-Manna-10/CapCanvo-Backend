@@ -6,6 +6,7 @@ using CapCanvo.Infrastructure.Repositories;
 using CapCanvo.Infrastructure.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using StackExchange.Redis;
 using System.IdentityModel.Tokens.Jwt;
 
 // MUST be the first thing that runs — clears the legacy claim-renaming behavior
@@ -34,10 +35,14 @@ builder.Services.AddCors(options =>
     });
 });
 
-var clerkSettings = builder.Configuration
-                   .GetSection("ClerkSettings")
-                   .Get<ClerkSettings>()!;
+var clerkSettings = builder.Configuration.GetSection("ClerkSettings").Get<ClerkSettings>()!;
 builder.Services.Configure<ClerkSettings>(builder.Configuration.GetSection("ClerkSettings"));
+
+// -- Redis
+var redisConnectionString = builder.Configuration.GetSection("RedisSettings").Get<RedisSettings>()
+    ?? throw new InvalidOperationException("Redis connection string is not configured.");
+builder.Services.AddSingleton<IConnectionMultiplexer>(ConnectionMultiplexer.Connect(redisConnectionString.ConnectionString));
+builder.Services.AddScoped<IPresenceService, RedisPresenceService>();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -77,6 +82,14 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
+
+app.MapGet("/redis-check", async (IConnectionMultiplexer redis) =>
+{
+    var db = redis.GetDatabase();
+    await db.StringSetAsync("test-key", "hello from capcanvo");
+    var value = await db.StringGetAsync("test-key");
+    return Results.Ok(new { value = value.ToString() });
+});
 
 app.UseCors("AllowFrontend");
 app.UseWebSockets();

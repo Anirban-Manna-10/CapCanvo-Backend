@@ -17,6 +17,8 @@ namespace CapCanvo.Core.Entities
 
         [BsonElement("shareToken")]
         public string ShareToken { get; set; } = Guid.NewGuid().ToString("N");
+           
+        public List<BoardElement> Elements { get; set; } = new();
 
         [BsonElement("createdAt")]
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
