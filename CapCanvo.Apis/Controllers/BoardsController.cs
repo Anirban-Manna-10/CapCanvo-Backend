@@ -66,5 +66,27 @@ namespace CapCanvo.API.Controllers
                 return Forbid();
             }
         }
+
+        [HttpPost("{id}/regenerate-code")]
+        public async Task<IActionResult> RegenerateShareCode(string id)
+        {
+            try
+            {
+                var user = await _userService.GetCurrentUser(User);
+                if (user is null)
+                    return Unauthorized();
+
+                var newCode = await _boardService.RegenerateShareCodeAsync(id, user.Id);
+                return Ok(new { shareToken = newCode });
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                return Forbid(ex.Message);
+            }
+        }
     }
 }

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using CapCanvo.Core.Entities;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -8,12 +9,13 @@ namespace CapCanvo.Core.DTOs
 {
     public class BoardResponse
     {
-        public string Id { get; set; } = string.Empty;
-        public string Title { get; set; } = string.Empty;
-        public string OwnerId { get; set; } = string.Empty;
-        public string OwnerName { get; set; } = string.Empty;
-        public string ShareToken { get; set; } = string.Empty;
+        public string Id { get; set; } = default!;
+        public string Title { get; set; } = default!;
+        public string OwnerId { get; set; } = default!;
+        public string OwnerName { get; set; } = default!;
+        public string ShareToken { get; set; } = default!;
         public DateTime CreatedAt { get; set; }
         public DateTime UpdatedAt { get; set; }
+        public List<BoardElement> Elements { get; set; } = new();
     }
 }

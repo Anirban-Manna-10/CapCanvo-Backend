@@ -77,4 +77,13 @@ public class BoardRepository(MongoDbContext context) : IBoardRepository
 
         return board ?? new List<BoardElement>();
     }
+
+    public async Task UpdateShareTokenAsync(string boardId, string newToken)
+    {
+        var filter = Builders<Board>.Filter.Eq(b => b.Id, boardId);
+        var update = Builders<Board>.Update
+            .Set(b => b.ShareToken, newToken)
+            .Set(b => b.UpdatedAt, DateTime.UtcNow);
+        await _context.Boards.UpdateOneAsync(filter, update);
+    }
 }

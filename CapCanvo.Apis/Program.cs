@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using StackExchange.Redis;
 using System.IdentityModel.Tokens.Jwt;
+using System.Text.Json.Serialization;
 
 // MUST be the first thing that runs — clears the legacy claim-renaming behavior
 JwtSecurityTokenHandler.DefaultInboundClaimTypeMap.Clear();
@@ -72,8 +73,14 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 
-builder.Services.AddControllers(); 
-builder.Services.AddSignalR();
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    });
+builder.Services.AddSignalR().AddJsonProtocol(options => 
+        options.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter())
+);
 builder.Services.AddOpenApi();
 
 var app = builder.Build();

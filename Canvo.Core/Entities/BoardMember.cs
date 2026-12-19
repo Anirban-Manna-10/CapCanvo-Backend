@@ -8,7 +8,7 @@ namespace CapCanvo.Core.Entities
 {
     public class BoardMember : IdModel
     {
-        [BsonElement("boardId"), BsonRepresentation(BsonType.ObjectId), BsonId]
+        [BsonElement("boardId"), BsonRepresentation(BsonType.ObjectId)]
         public string BoardId { get; set; } = string.Empty;
         public string UserId { get; set; } = string.Empty;
         public string UserName { get; set; } = string.Empty;

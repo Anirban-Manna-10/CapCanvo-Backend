@@ -14,4 +14,5 @@ public interface IBoardRepository
     Task UpdateElementAsync(string boardId, string elementId, BoardElement updatedElement);
     Task DeleteElementAsync(string boardId, string elementId);
     Task<List<BoardElement>> GetElementsAsync(string boardId);
+    Task UpdateShareTokenAsync(string boardId, string newToken);
 }

@@ -86,6 +86,18 @@ namespace CapCanvo.Infrastructure.Services
             return ToResponse(board);
         }
 
+        public async Task<string> RegenerateShareCodeAsync(string boardId, string userId)
+        {
+            var board = await _boardRepository.GetByIdAsync(boardId)
+                ?? throw new KeyNotFoundException($"Board '{boardId}' not found.");
+
+            if (board.OwnerId != userId)
+                throw new UnauthorizedAccessException("Only the board owner can regenerate the share code.");
+
+            var newToken = Guid.NewGuid().ToString("N");
+            await _boardRepository.UpdateShareTokenAsync(boardId, newToken);
+            return newToken;
+        }
 
         private static BoardResponse ToResponse(Board board) => new()
         {
@@ -95,7 +107,8 @@ namespace CapCanvo.Infrastructure.Services
             OwnerName = board.OwnerName,
             ShareToken = board.ShareToken,
             CreatedAt = board.CreatedAt,
-            UpdatedAt = board.UpdatedAt
+            UpdatedAt = board.UpdatedAt,
+            Elements = board.Elements
         };
     }
 }
