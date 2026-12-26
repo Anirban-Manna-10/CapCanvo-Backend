@@ -10,7 +10,7 @@ using StackExchange.Redis;
 using System.IdentityModel.Tokens.Jwt;
 using System.Text.Json.Serialization;
 
-// MUST be the first thing that runs — clears the legacy claim-renaming behavior
+// MUST be the first thing that runs ï¿½ clears the legacy claim-renaming behavior
 JwtSecurityTokenHandler.DefaultInboundClaimTypeMap.Clear();
 
 var builder = WebApplication.CreateBuilder(args);
@@ -31,7 +31,8 @@ builder.Services.AddCors(options =>
     {
         policy.WithOrigins(
                 "http://localhost:5173",
-                "https://capcanvo-chi.vercel.app"
+                "https://capcanvo-chi.vercel.app",
+                "https://capcanvo.anirbanmanna.com"
             )
             .AllowAnyHeader()
             .AllowAnyMethod()
@@ -93,6 +94,14 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
+app.UseRouting();
+app.UseCors("AllowFrontend");
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapControllers();
+app.MapHub<CanvasHub>("/hubs/canvas");
+app.MapGet("/health", () => Results.Ok("Healthy"));
 app.MapGet("/redis-check", async (IConnectionMultiplexer redis) =>
 {
     var db = redis.GetDatabase();
@@ -101,10 +110,4 @@ app.MapGet("/redis-check", async (IConnectionMultiplexer redis) =>
     return Results.Ok(new { value = value.ToString() });
 });
 
-app.UseCors("AllowFrontend");
-app.UseWebSockets();
-app.UseAuthentication();
-app.UseAuthorization();
-app.MapControllers();
-app.MapHub<CanvasHub>("/hubs/canvas");
 app.Run();
