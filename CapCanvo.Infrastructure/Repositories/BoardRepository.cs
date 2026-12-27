@@ -1,4 +1,5 @@
 ﻿using CapCanvo.Core.Entities;
+using CapCanvo.Core.Enums;
 using CapCanvo.Core.Interfaces;
 using CapCanvo.Infrastructure.Persistence;
 using MongoDB.Bson;
@@ -20,10 +21,23 @@ public class BoardRepository(MongoDbContext context) : IBoardRepository
         return await _context.Boards.Find(b => b.Id == id).FirstOrDefaultAsync();
     }
 
+    public async Task<Board?> GetByShareTokenAsync(string shareToken)
+    {
+        return await _context.Boards.Find(b => b.ShareToken == shareToken).FirstOrDefaultAsync();
+    }
+
     public async Task<List<Board>> GetByOwnerIdAsync(string ownerId)
     {
         return await _context.Boards
             .Find(b => b.OwnerId == ownerId)
+            .SortByDescending(b => b.CreatedAt)
+            .ToListAsync();
+    }
+
+    public async Task<List<Board>> GetPublicBoardsAsync()
+    {
+        return await _context.Boards
+            .Find(b => b.Type == BoardType.Public)
             .SortByDescending(b => b.CreatedAt)
             .ToListAsync();
     }
@@ -83,6 +97,15 @@ public class BoardRepository(MongoDbContext context) : IBoardRepository
         var filter = Builders<Board>.Filter.Eq(b => b.Id, boardId);
         var update = Builders<Board>.Update
             .Set(b => b.ShareToken, newToken)
+            .Set(b => b.UpdatedAt, DateTime.UtcNow);
+        await _context.Boards.UpdateOneAsync(filter, update);
+    }
+
+    public async Task UpdateTypeAsync(string boardId, BoardType type)
+    {
+        var filter = Builders<Board>.Filter.Eq(b => b.Id, boardId);
+        var update = Builders<Board>.Update
+            .Set(b => b.Type, type)
             .Set(b => b.UpdatedAt, DateTime.UtcNow);
         await _context.Boards.UpdateOneAsync(filter, update);
     }

@@ -1,6 +1,8 @@
 ﻿// CapCanvo.Core/Entities/Board.cs
+using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 using CapCanvo.Core.Common;
+using CapCanvo.Core.Enums;
 
 namespace CapCanvo.Core.Entities
 {
@@ -17,6 +19,10 @@ namespace CapCanvo.Core.Entities
 
         [BsonElement("shareToken")]
         public string ShareToken { get; set; } = Guid.NewGuid().ToString("N");
+
+        [BsonElement("type")]
+        [BsonRepresentation(BsonType.String)]
+        public BoardType Type { get; set; } = BoardType.Private;
            
         public List<BoardElement> Elements { get; set; } = new();
 
